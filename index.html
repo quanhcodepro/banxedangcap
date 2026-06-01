@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quanh Thuần Bán Siêu Xe - Sàn Giao Dịch Đẳng Cấp API</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- LỚP NỀN SIÊU XE FERRARI HIỂN THỊ RÕ NÉT 100% -->
+    <div class="ferrari-parallax-bg"></div>
+
+    <!-- Thanh Header Thượng Lưu Tông Tối -->
+    <header class="luxury-header">
+        <div class="header-content">
+            <div class="luxury-logo" onclick="window.location.reload()">Quanh Thuần<span>Bán Siêu Xe</span></div>
+            <div class="luxury-search-bar">
+                <input type="text" id="search-input" placeholder="Tìm kiếm đặc quyền, thương hiệu siêu xe của bạn...">
+                <button class="search-btn" id="search-btn">🔍</button>
+            </div>
+            
+            <!-- Nút Giỏ hàng SVG (Màu Trắng) -->
+            <div class="cart-icon-container" onclick="toggleCartModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1.5"></circle>
+                    <circle cx="20" cy="21" r="1.5"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span class="cart-badge" id="cart-count">0</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="luxury-container">
+        <!-- DANH MỤC PHÂN LOẠI XE -->
+        <section class="luxury-categories">
+            <h3 class="cate-title">BỘ SƯU TẬP THEO PHÂN KHÚC</h3>
+            <div class="cate-grid">
+                <div class="cate-item active" data-filter="all"><span>ALL COLLECTIONS</span></div>
+                <div class="cate-item" data-filter="sedan"><span>LUXURY SEDAN</span></div>
+                <div class="cate-item" data-filter="suv"><span>PREMIUM SUV</span></div>
+                <div class="cate-item" data-filter="dien"><span>HYPER EV</span></div>
+                <div class="cate-item" data-filter="ban-tai"><span>OFFROAD WORKSTATION</span></div>
+                <div class="cate-item" data-filter="sport"><span>SUPER SPORT</span></div>
+            </div>
+        </section>
+
+        <!-- LƯỚI SẢN PHẨM -->
+        <main class="product-section">
+            <div class="luxury-car-grid" id="main-product-grid">
+                <!-- Dữ liệu nạp tự động bằng Javascript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- NGĂN KÉO GIỎ HÀNG CHUYÊN NGHIỆP THƯỢNG LƯU (2 BƯỚC) -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCartModal()"></div>
+
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h2 id="drawer-title">🛒 ĐẶC QUYỀN SỞ HỮU</h2>
+            <span class="close-drawer-btn" onclick="toggleCartModal()">&times;</span>
+        </div>
+        
+        <div class="cart-body">
+            <!-- BƯỚC 1: XEM CHI TIẾT GIỎ HÀNG -->
+            <div id="cart-view" class="drawer-view active-view">
+                <div id="cart-items-list" class="cart-items-container"></div>
+                
+                <div class="cart-summary">
+                    <div class="summary-line"><span>Giá trị xe tạm tính:</span> <span id="cart-subtotal">0 Tr</span></div>
+                    <div class="summary-line"><span>Bảo hiểm tài sản & Thuế (0.5%):</span> <span id="cart-insurance">0 Tr</span></div>
+                    <div class="summary-line"><span>Vận chuyển VIP bằng xe thớt:</span> <span style="color: #a88a55; font-weight: bold;">Đặc quyền bảo lưu</span></div>
+                    <hr style="border: 0; border-top: 1px solid #333; margin: 15px 0;">
+                    <div class="summary-line total">
+                        <span>TỔNG ĐẦU TƯ:</span> 
+                        <span id="cart-total-price">0 Tr</span>
+                    </div>
+                </div>
+
+                <button class="btn-luxury-buy" onclick="goToCheckout()" id="btn-to-checkout" style="padding: 16px 0; margin-top: 10px; font-size: 13px;">TIẾN HÀNH ĐỊNH DANH</button>
+            </div>
+
+            <!-- BƯỚC 2: PHÂN HỆ ĐIỀN THÔNG TIN CAO CẤP -->
+            <div id="checkout-view" class="drawer-view" style="display: none;">
+                <button class="btn-back" onclick="goToCart()">← Trở lại tủ xe của ngài</button>
+                
+                <div class="checkout-section" style="margin-top: 20px;">
+                    <p style="font-size: 12px; color: #aaa; margin-bottom: 25px; line-height: 1.6;">Vui lòng hoàn tất định danh bảo mật. Chuyên viên tối cao từ hệ thống Quanh Thuần sẽ liên hệ điều phối lộ trình vận chuyển cơ mật.</p>
+                    
+                    <form id="checkout-form" onsubmit="processCheckout(event)">
+                        <div class="luxury-input-group">
+                            <input type="text" id="cus-name" required placeholder=" ">
+                            <label for="cus-name">Họ và tên chủ sở hữu</label>
+                        </div>
+                        <div class="luxury-input-group">
+                            <input type="tel" id="cus-phone" required placeholder=" ">
+                            <label for="cus-phone">Số điện thoại bảo mật (VVIP)</label>
+                        </div>
+                        <div class="luxury-input-group">
+                            <input type="email" id="cus-email" required placeholder=" ">
+                            <label for="cus-email">Email bảo mật nhận hợp đồng số</label>
+                        </div>
+                        <div class="luxury-input-group">
+                            <input type="text" id="cus-address" required placeholder=" ">
+                            <label for="cus-address">Địa chỉ phủ đệ / Dinh thự bàn giao</label>
+                        </div>
+                        
+                        <h4 class="section-divider-title">BẢO CHỨNG TÀI CHÍNH</h4>
+                        
+                        <div class="payment-methods">
+                            <label class="luxury-radio">
+                                <input type="radio" name="payment" value="bank" checked>
+                                <span class="radio-mark"></span>
+                                Chuyển khoản định danh tài khoản Hoàng Gia
+                            </label>
+                            <label class="luxury-radio">
+                                <input type="radio" name="payment" value="cod">
+                                <span class="radio-mark"></span>
+                                Ký quỹ hiện kim trực tiếp khi xe cập phủ
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn-luxury-buy" style="margin-top: 30px; padding: 18px 0; background-color: #a88a55; color: #111;">XÁC NHẬN KÝ HỢP ĐỒNG</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP THÔNG BÁO GIAO DỊCH VIP -->
+    <div class="success-popup-overlay" id="success-popup" style="display: none;">
+        <div class="success-popup-content">
+            <div class="success-icon">✔</div>
+            <h3 style="color: #a88a55; letter-spacing: 2px; font-weight: bold; margin-bottom: 15px;">GIAO DỊCH THÀNH CÔNG</h3>
+            <p style="font-size: 13px; color: #aaa; line-height: 1.6;">Hệ thống tối cao của Quanh Thuần đã lập tức đóng băng lệnh giữ chỗ siêu xe độc bản của ngài. Lộ trình xe thớt chuyên dụng khép kín đang được thiết lập.</p>
+            <button onclick="closeSuccessPopup()" class="btn-luxury-buy" style="margin-top: 25px; width: auto; padding: 12px 35px; background-color: #a88a55; color: #111;">Hoàn Tất Thao Tác</button>
+        </div>
+    </div>
+
+    <!-- MODAL ĐỐI CHIẾU CHỈ SỐ THỊ TRƯỜNG -->
+    <div class="modal" id="compare-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="toggleCompareModal()">&times;</span>
+            <h2 id="comp-product-name">Đối Chiếu Chỉ Số Thị Trường</h2>
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>Nền tảng đối thủ cạnh tranh</th>
+                        <th>Mức giá niêm yết</th>
+                        <th>Chênh lệch chỉ số</th>
+                    </tr>
+                </thead>
+                <tbody id="compare-rows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL HIỂN THỊ THÔNG TIN CHI TIẾT XE -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-btn" onclick="closeDetailModal()">&times;</span>
+            <div id="detail-content">
+                <!-- Thông tin xe sẽ nạp tự động vào đây -->
+            </div>
+        </div>
+    </div>
+
+    <!-- CỬA SỔ CHATBOX ĐỒNG BỘ LUXURY (KẾT NỐI API DIFY) -->
+    <div class="luxury-chat-wrapper">
+        <button class="luxury-chat-trigger" onclick="toggleCustomChat()">💬 Giao Tiếp Trợ Lý VVIP</button>
+        <div class="luxury-chat-window" id="custom-chat-window">
+            <div class="luxury-chat-header">
+                <h3>🏎️ QUANH THUẦN AUTOMATION BOT</h3>
+                <span onclick="toggleCustomChat()" style="cursor:pointer; font-size:22px; font-weight:bold;">&times;</span>
+            </div>
+            <div class="luxury-chat-messages" id="custom-chat-messages">
+                <div class="msg-bot">Kính chào Ngài. Tôi là trợ lý đặc quyền hệ thống Quanh Thuần. Ngài đang muốn thẩm định kiệt tác cơ khí nào trong bộ sưu tập?</div>
+            </div>
+            <div class="luxury-chat-input-area">
+                <input type="text" id="custom-chat-input" placeholder="Nhập tâm thư gửi trợ lý tối cao..." onkeypress="if(event.key === 'Enter') sendCustomChatMessage()">
+                <button onclick="sendCustomChatMessage()">Gửi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer>
+        <p>&copy; 2026 Quanh Thuần Bán Siêu Xe. Toàn bộ hệ thống dữ liệu được xử lý mã hóa qua cổng kết nối Dify Workflow API.</p>
+    </footer>
+
+    <!-- Kết nối trực tiếp với file logic script.js -->
+    <script src="script.js"></script>
+</body>
+</html>
